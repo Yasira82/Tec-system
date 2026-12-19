@@ -198,10 +198,20 @@ export const piSession = {
   /**
    * Record a session established elsewhere (login authenticates with the same
    * scopes). Without this the first Pay tap ran a second, redundant handshake.
+   * Pass that login's Pi answer: the session takes its token and user, so the
+   * approve can carry the token (the payment service checks the payer with it,
+   * Tec-core-backend #589). An answer with no usable token marks nothing, so the
+   * Pay tap still runs its own handshake and gets one.
    */
-  markAuthenticated(): void {
-    authenticated = true;
+  markAuthenticated(result?: unknown): void {
     announceSignedIn(); // the login in this app authenticated with Pi
+    const t = (result as { accessToken?: unknown } | null | undefined)?.accessToken;
+    if (typeof t !== 'string' || !t) return;
+    generation++; // a warm-up still in flight must not overwrite this answer
+    piAccessToken = t;
+    const u = (result as { user?: { username?: unknown } } | null)?.user?.username;
+    piUser = typeof u === 'string' && u ? u : null;
+    authenticated = true;
   },
 
   reset(): void {

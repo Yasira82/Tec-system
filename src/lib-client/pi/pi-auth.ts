@@ -307,7 +307,7 @@ const authenticateWithTimeout = async (timeout?: number): Promise<PiAuthResult> 
         // Login authenticates with the SAME scopes a payment needs. Recording
         // it here is what stops the first Pay tap from running a second,
         // redundant handshake.
-        piSession.markAuthenticated();
+        piSession.markAuthenticated(result);
         resolve(result);
       })
       .catch(err   => { clearTimeout(timer); reject(err);     });

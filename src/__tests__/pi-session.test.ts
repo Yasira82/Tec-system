@@ -86,12 +86,12 @@ describe('the Pi session is established once', () => {
 
   it('a login is adopted, so the first tap does not re-handshake', async () => {
     installPi(() => { throw new Error('must not authenticate again'); });
-    piSession.markAuthenticated();
+    piSession.markAuthenticated({ accessToken: 'login-token' });
     await expect(piSession.ensureAuth()).resolves.toBe(true);
   });
 
   it('adoption is not a bypass — no SDK means no session', () => {
-    piSession.markAuthenticated();
+    piSession.markAuthenticated({ accessToken: 'login-token' });
     delete w().Pi;
     expect(piSession.isAuthenticated).toBe(false);
   });

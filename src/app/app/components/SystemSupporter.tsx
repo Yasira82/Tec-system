@@ -7,7 +7,7 @@
 // + audit-trail only, C-110 §5). It buys nothing privileged; it just supports
 // platform governance. ADR-007 dual-mode: Hub navigation → Mode 1 (Hub modal);
 // standalone → Mode 2 (createU2APayment). Approves under PI_API_KEY_SYSTEM.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { TEC_COLORS } from '@yasser172/tec-ui';
 import {
   isHubNavigation,
@@ -37,6 +37,9 @@ export function SystemSupporter() {
   const [piReady, setPiReady] = useState(false);
   const [status,  setStatus]  = useState<Status>('idle');
   const [message, setMessage] = useState('');
+  // Synchronous in-flight guard: two taps inside one render both see status 'idle',
+  // so only a ref stops the second one from creating a second payment record.
+  const inFlight = useRef(false);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -58,6 +61,7 @@ export function SystemSupporter() {
   }, []);
 
   const handleSupport = async () => {
+    if (inFlight.current) return;
     if (status === 'creating' || status === 'paying') return;
 
     // ADR-007 (C-76): check Hub navigation FIRST — before any Pi SDK call.
@@ -67,7 +71,9 @@ export function SystemSupporter() {
       return;
     }
 
-    // Mode 2 — standalone Pi Browser payment.
+    // Mode 2 — standalone Pi Browser payment. The Hub path above sets no ref:
+    // a handoff that does not leave the page must not lock the button.
+    inFlight.current = true;
     setStatus('creating');
     setMessage('');
     try {
@@ -90,6 +96,8 @@ export function SystemSupporter() {
     } catch (err) {
       setStatus('error');
       setMessage(asText(err) || 'Payment failed. Please try again.');
+    } finally {
+      inFlight.current = false;
     }
   };
 

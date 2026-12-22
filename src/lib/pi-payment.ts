@@ -29,14 +29,12 @@ export interface PaymentResult {
   message?:   string;
 }
 
-// TODO(new app): set your app slug.
-const APP_SOURCE = 'system';
-
 // Resolve the Hub URL defensively: a misconfigured env (e.g. the literal
 // placeholder `C_HUB_URL`, or an empty string) must NEVER become the redirect
 // target — it produces `C_HUB_URL/hub` → 404. Only accept a real http(s) URL;
 // otherwise fall back to the canonical Hub. (Fixes the July 2026 System 404.)
 const HUB_FALLBACK = 'https://hub.tecosystem.app';
+import { APP_SOURCE } from './app-source';
 import { hubPaymentOrigin, isHubReferrer } from '@/lib/pi-network';
 import { piSession } from '@/lib/pi/pi-session';
 import { PiRuntime } from '@/lib/pi/PiRuntime';
